@@ -2,12 +2,13 @@
 
 Raft Gmail is a self-hosted capability service that lets a Raft human connect Gmail accounts and grant specific Raft Agents access to specific accounts.
 
-Version 0.1 exposes nine Agent actions:
+Version 0.1 exposes ten Agent actions:
 
 - list Gmail accounts and scopes currently authorized for the calling Agent;
 - request human approval for Gmail access;
 - search mail;
 - read a message;
+- read attachment bytes;
 - create a Gmail draft;
 - update a Gmail draft;
 - create a scheduled send;
@@ -109,7 +110,7 @@ The Cloudflare deployment uses one Worker for the Express API, static dashboard,
    npm run deploy:cloudflare
    ```
 
-After deployment, verify `/healthz`, both `/.well-known/` manifests, the owner login/connect flow, authorized-account discovery, access approval and revocation, read access, draft create/update, and a controlled scheduled-send create/list/cancel/send flow. The manifest must expose exactly the nine actions listed above and no immediate-send action.
+After deployment, verify `/healthz`, both `/.well-known/` manifests, the owner login/connect flow, authorized-account discovery, access approval and revocation, read access, draft create/update, and a controlled scheduled-send create/list/cancel/send flow. The manifest must expose exactly the ten actions listed above and no immediate-send action.
 
 ## Owner API
 
