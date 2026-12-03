@@ -11,6 +11,12 @@ export function createGmailGateway(config: Config): GmailGateway {
   }
 
   return {
+    async readAttachment(refreshToken, messageId, attachmentId) {
+      const response = await client(refreshToken).users.messages.attachments.get({ userId: "me", messageId, id: attachmentId });
+      const { data, size } = response.data;
+      if (typeof data !== "string" || typeof size !== "number") throw new Error("GMAIL_ATTACHMENT_MISSING_DATA");
+      return { data, size, encoding: "base64url" as const };
+    },
     async search(refreshToken, query, maxResults) {
       const response = await client(refreshToken).users.messages.list({ userId: "me", q: query, maxResults });
       return (response.data.messages ?? []).flatMap((message): GmailSearchResult[] =>

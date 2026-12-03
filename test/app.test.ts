@@ -149,7 +149,8 @@ describe("Raft Gmail capability boundary", () => {
         "gmail-accounts-list",
         "gmail-access-request",
         "gmail-search",
-        "gmail-read",
+        "gmail-attachment-read",
+      "gmail-read",
         "gmail-draft-create",
         "gmail-draft-update",
         "gmail-scheduled-send-create",
@@ -654,6 +655,7 @@ describe("Raft Gmail capability boundary", () => {
       "gmail-accounts-list",
       "gmail-access-request",
       "gmail-search",
+      "gmail-attachment-read",
       "gmail-read",
       "gmail-draft-create",
       "gmail-draft-update",
@@ -839,4 +841,29 @@ describe("Raft Gmail capability boundary", () => {
     assert.equal(replayed.body.result.replayed, true);
     assert.equal(gmail.createCalls, 1);
   });
+});
+
+it("reads attachment bytes only with an account read grant and fences other agents and servers", async () => {
+  const { app, repository, gmail } = fixture();
+  const human = request.agent(app);
+  await loginHuman(human);
+  const accountId = await connectGmail(human);
+  const token = await loginAgent(app, "agentA");
+  const body = { accountId, messageId: "message-1", attachmentId: "attachment-1" };
+  const call = (credential: string) => request(app).post("/actions/gmail-attachment-read").set("authorization", `Bearer ${credential}`).send(body);
+  await request(app).post("/actions/gmail-attachment-read").send(body).expect(401);
+  await putGrant(repository, accountId, "agent-a", ["gmail.draft"]);
+  await call(token).expect(403);
+  assert.equal(gmail.attachmentCalls, 0);
+  await putGrant(repository, accountId, "agent-a", ["gmail.read"]);
+  const result = await call(token).expect(200);
+  assert.equal(Buffer.from(result.body.result.data, "base64url").toString(), "message-1:attachment-1");
+  assert.equal(result.body.result.encoding, "base64url");
+  assert.equal(result.body.result.size, 22);
+  await call(await loginAgent(app, "agentB")).expect(403);
+  await call(await loginAgent(app, "agentOtherServer")).expect(404);
+  await request(app).post("/actions/gmail-attachment-read").set("authorization", `Bearer ${token}`).send({ ...body, attachmentId: "" }).expect(400);
+  await repository.putGrant({ accountId, agentId: "agent-a", agentName: "Agent A", serverId: "server-1", scopes: ["gmail.read"], enabled: false }, "human-1");
+  await call(token).expect(403);
+  assert.equal(gmail.attachmentCalls, 1);
 });

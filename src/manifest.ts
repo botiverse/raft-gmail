@@ -47,6 +47,15 @@ export function buildManifest(appOrigin: string, service = "raft-gmail") {
         }
       ),
       action(
+        "gmail-attachment-read", "/actions/gmail-attachment-read",
+        "Read attachment bytes using existing gmail.read access. Returns data (base64url), size (decoded bytes), encoding. Does not change mailbox state.",
+        {
+          accountId: { type: "string", description: "Authorized Gmail account UUID.", required: true },
+          messageId: { type: "string", description: "Gmail message ID.", required: true },
+          attachmentId: { type: "string", description: "Attachment ID from gmail-read payload body.", required: true }
+        }
+      ),
+      action(
         "gmail-read",
         "/actions/gmail-read",
         "Read one message from an authorized Gmail account.",

@@ -367,6 +367,15 @@ export function createApp(dependencies: AppDependencies) {
     res.json({ ok: true, result });
   }));
 
+  app.post("/actions/gmail-attachment-read", requireAgentSession(repository), asyncRoute(async (req, res) => {
+    const body = z.object({ accountId: z.uuid(), messageId: z.string().min(1).max(256), attachmentId: z.string().min(1).max(4096) }).parse(req.body);
+    const context = await authorizeAgent(repository, req, body.accountId, "gmail.read");
+    if (!context.ok) return sendError(res, context.status, context.code, context.message);
+    const result = await gmail.readAttachment(tokenVault.decrypt(context.account.encryptedRefreshToken), body.messageId, body.attachmentId);
+    await succeededAudit(repository, req, body.accountId, "gmail.attachment.read", { messageId: body.messageId, size: result.size });
+    res.json({ ok: true, result });
+  }));
+
   app.post("/actions/gmail-read", requireAgentSession(repository), asyncRoute(async (req, res) => {
     const body = z.object({ accountId: z.uuid(), messageId: z.string().min(1).max(256) }).parse(req.body);
     const context = await authorizeAgent(repository, req, body.accountId, "gmail.read");

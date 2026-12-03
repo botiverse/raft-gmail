@@ -161,3 +161,13 @@ This repository is an early self-hosted service. It has no hosted control plane,
 ## License
 
 [MIT](LICENSE)
+
+### Reading attachments
+
+`gmail-attachment-read` accepts `accountId`, `messageId`, and the `attachmentId`
+returned in a MIME part's body by `gmail-read`. It requires the existing
+`gmail.read` account grant and uses Gmail's read-only attachment endpoint.
+The result contains `data` (base64url), `size` (decoded byte count), and
+`encoding: "base64url"`. Decode `data` to a local file to inspect the attachment;
+filename and MIME type come from the original message part. This action does not
+mark mail read or change mailbox state. Attachment contents are not audit metadata.
