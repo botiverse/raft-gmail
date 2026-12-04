@@ -334,6 +334,12 @@ export class MemoryRepository implements Repository {
 }
 
 export class FakeGmail implements GmailGateway {
+  attachmentCalls = 0;
+  async readAttachment(_token: string, messageId: string, attachmentId: string) {
+    this.attachmentCalls += 1;
+    return { data: Buffer.from(`${messageId}:${attachmentId}`).toString("base64url"), size: Buffer.byteLength(`${messageId}:${attachmentId}`), encoding: "base64url" as const };
+  }
+
   searchCalls = 0;
   readCalls = 0;
   createCalls = 0;

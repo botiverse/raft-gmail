@@ -2,12 +2,13 @@
 
 Raft Gmail is a self-hosted capability service that lets a Raft human connect Gmail accounts and grant specific Raft Agents access to specific accounts.
 
-Version 0.1 exposes nine Agent actions:
+Version 0.1 exposes ten Agent actions:
 
 - list Gmail accounts and scopes currently authorized for the calling Agent;
 - request human approval for Gmail access;
 - search mail;
 - read a message;
+- read attachment bytes;
 - create a Gmail draft;
 - update a Gmail draft;
 - create a scheduled send;
@@ -109,7 +110,7 @@ The Cloudflare deployment uses one Worker for the Express API, static dashboard,
    npm run deploy:cloudflare
    ```
 
-After deployment, verify `/healthz`, both `/.well-known/` manifests, the owner login/connect flow, authorized-account discovery, access approval and revocation, read access, draft create/update, and a controlled scheduled-send create/list/cancel/send flow. The manifest must expose exactly the nine actions listed above and no immediate-send action.
+After deployment, verify `/healthz`, both `/.well-known/` manifests, the owner login/connect flow, authorized-account discovery, access approval and revocation, read access, draft create/update, and a controlled scheduled-send create/list/cancel/send flow. The manifest must expose exactly the ten actions listed above and no immediate-send action.
 
 ## Owner API
 
@@ -161,3 +162,13 @@ This repository is an early self-hosted service. It has no hosted control plane,
 ## License
 
 [MIT](LICENSE)
+
+### Reading attachments
+
+`gmail-attachment-read` accepts `accountId`, `messageId`, and the `attachmentId`
+returned in a MIME part's body by `gmail-read`. It requires the existing
+`gmail.read` account grant and uses Gmail's read-only attachment endpoint.
+The result contains `data` (base64url), `size` (decoded byte count), and
+`encoding: "base64url"`. Decode `data` to a local file to inspect the attachment;
+filename and MIME type come from the original message part. This action does not
+mark mail read or change mailbox state. Attachment contents are not audit metadata.

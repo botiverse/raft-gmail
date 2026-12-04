@@ -192,6 +192,7 @@ export interface DraftInput {
 }
 
 export interface GmailGateway {
+  readAttachment(refreshToken: string, messageId: string, attachmentId: string): Promise<{ data: string; size: number; encoding: "base64url" }>;
   search(refreshToken: string, query: string, maxResults: number): Promise<GmailSearchResult[]>;
   read(refreshToken: string, messageId: string): Promise<GmailMessageResult>;
   createDraft(refreshToken: string, input: DraftInput): Promise<{ id: string; messageId?: string }>;
